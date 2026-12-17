@@ -4047,3 +4047,115 @@
     line-height: 15px;
     text-align: center;
 }
+
+/* ===== 顶部品牌区：繁体「語言學習系統」+ 品牌区小飘雪 + logo 左侧斜戴圣诞帽 ===== */
+.app-brand {
+    position: relative;
+    padding: 4px 12px 4px 8px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #C9E2FA 0%, #EAF4FE 100%);
+    border: 1px solid #BDD8F0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+.brand-snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.brand-snow i {
+    position: absolute;
+    top: -8px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 2px rgba(255, 255, 255, .95), 0 0 1px rgba(25, 118, 210, .35);
+    opacity: 0;
+    animation: brandSnowFall 4.8s linear infinite;
+}
+
+@keyframes brandSnowFall {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    12% { opacity: .95; }
+    80% { opacity: .9; }
+    100% { transform: translate3d(var(--drift, 6px), 46px, 0); opacity: 0; }
+}
+
+.brand-snow i:nth-child(1) { left: 6%; --drift: 5px; animation-duration: 4.4s; animation-delay: -0.4s; }
+.brand-snow i:nth-child(2) { left: 14%; width: 2px; height: 2px; --drift: -3px; animation-duration: 3.8s; animation-delay: -1.6s; }
+.brand-snow i:nth-child(3) { left: 22%; --drift: 4px; animation-duration: 5s; animation-delay: -2.7s; }
+.brand-snow i:nth-child(4) { left: 30%; width: 2px; height: 2px; --drift: 6px; animation-duration: 4.2s; animation-delay: -0.9s; }
+.brand-snow i:nth-child(5) { left: 38%; width: 4px; height: 4px; --drift: -4px; animation-duration: 5.4s; animation-delay: -3.2s; }
+.brand-snow i:nth-child(6) { left: 46%; width: 2px; height: 2px; --drift: 3px; animation-duration: 4s; animation-delay: -1.2s; }
+.brand-snow i:nth-child(7) { left: 54%; --drift: -5px; animation-duration: 4.8s; animation-delay: -2.1s; }
+.brand-snow i:nth-child(8) { left: 62%; width: 2px; height: 2px; --drift: 4px; animation-duration: 4.5s; animation-delay: -0.3s; }
+.brand-snow i:nth-child(9) { left: 70%; width: 4px; height: 4px; --drift: -3px; animation-duration: 5.6s; animation-delay: -3.8s; }
+.brand-snow i:nth-child(10) { left: 78%; width: 2px; height: 2px; --drift: 5px; animation-duration: 4.1s; animation-delay: -1.8s; }
+.brand-snow i:nth-child(11) { left: 86%; --drift: -4px; animation-duration: 4.7s; animation-delay: -2.9s; }
+.brand-snow i:nth-child(12) { left: 93%; width: 2px; height: 2px; --drift: 3px; animation-duration: 3.9s; animation-delay: -0.7s; }
+.brand-snow i:nth-child(13) { left: 10%; width: 2px; height: 2px; --drift: 6px; animation-duration: 5.2s; animation-delay: -3.5s; }
+.brand-snow i:nth-child(14) { left: 42%; width: 2px; height: 2px; --drift: -4px; animation-duration: 4.6s; animation-delay: -2.3s; }
+.brand-snow i:nth-child(15) { left: 67%; --drift: 5px; animation-duration: 5.1s; animation-delay: -4s; }
+.brand-snow i:nth-child(16) { left: 90%; --drift: -3px; animation-duration: 4.3s; animation-delay: -1.5s; }
+
+.brand-logo-wrap {
+    position: relative;
+    display: inline-flex;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+/* 圣诞帽：斜戴在 logo 左上角（左侧倾斜） */
+.santa-hat {
+    position: absolute;
+    top: -11px;
+    left: -9px;
+    width: 26px;
+    height: 23px;
+    transform: rotate(-18deg);
+    transform-origin: 60% 90%;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(30, 60, 90, .18));
+    z-index: 2;
+}
+
+.app-brand .brand-text { position: relative; z-index: 1; }
+
+/* 圣诞帽只压在 logo 左上角蓝色边缘，不遮住里面的书本图标 */
+.santa-hat {
+    top: -14px;
+    left: -12px;
+    width: 24px;
+    height: 21px;
+    transform: rotate(-22deg);
+    transform-origin: 70% 100%;
+}
+
+/* 圣诞帽再往右一点，更贴合地包住 logo 左上角（仍不遮住书本图标） */
+.santa-hat {
+    left: -7px;
+}
+
+/* 圣诞帽再往右一点 */
+.santa-hat {
+    left: -3px;
+}
+
+/* 圣诞帽再往左上角移一点 */
+.santa-hat {
+    top: -16px;
+    left: -6px;
+}
+
+/* 圣诞帽再往右、往上（更靠 logo 左上角）移一点 */
+.santa-hat {
+    top: -18px;
+    left: -3px;
+}

@@ -3430,13 +3430,25 @@ const App = {
 <div class="app">
   <header class="app-tabs">
     <div class="app-brand">
-      <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="1" y="1" width="30" height="30" rx="9" fill="#1976d2"></rect>
-        <path d="M16 10.4c-2.6-1.8-5.4-2.3-8.5-1.8v12.1c3.1-.5 5.9 0 8.5 1.8 2.6-1.8 5.4-2.3 8.5-1.8V8.6c-3.1-.5-5.9 0-8.5 1.8z" fill="#fff"></path>
-        <path d="M16 10.4v12.1" stroke="#1976d2" stroke-width="1.4" stroke-linecap="round"></path>
-        <path d="M10.2 13.4h3.4M10.2 16.4h3.4M18.4 13.4h3.4M18.4 16.4h3.4" stroke="#1976d2" stroke-width="1.2" stroke-linecap="round"></path>
-      </svg>
-      <span class="brand-text">语言学习系统</span>
+      <span class="brand-snow" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span class="brand-logo-wrap">
+        <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="#1976d2"></rect>
+          <path d="M16 10.4c-2.6-1.8-5.4-2.3-8.5-1.8v12.1c3.1-.5 5.9 0 8.5 1.8 2.6-1.8 5.4-2.3 8.5-1.8V8.6c-3.1-.5-5.9 0-8.5 1.8z" fill="#fff"></path>
+          <path d="M16 10.4v12.1" stroke="#1976d2" stroke-width="1.4" stroke-linecap="round"></path>
+          <path d="M10.2 13.4h3.4M10.2 16.4h3.4M18.4 13.4h3.4M18.4 16.4h3.4" stroke="#1976d2" stroke-width="1.2" stroke-linecap="round"></path>
+        </svg>
+        <svg class="santa-hat" viewBox="0 0 32 28" aria-hidden="true">
+          <path d="M25 22 C23 12 18 5 8 3 C11 8 12 15 6 22 Z" fill="#E53935"></path>
+          <path d="M22 22 C20 15 17 10 12 7 C15 11 16 16 15 22 Z" fill="#C62828" opacity="0.35"></path>
+          <rect x="3.5" y="20.5" width="26" height="6.5" rx="3.25" fill="#fff" stroke="#D6E4F2" stroke-width="0.9"></rect>
+          <circle cx="7.6" cy="3.3" r="3.3" fill="#fff" stroke="#D6E4F2" stroke-width="0.9"></circle>
+        </svg>
+      </span>
+      <span class="brand-text">語言學習系統</span>
     </div>
     <button v-for="t in tabs" :key="t.id" class="tab" :class="{active: active===t.id}" @click="selectTab(t.id)">
       <span class="tab-name">{{ t.name }}</span>
