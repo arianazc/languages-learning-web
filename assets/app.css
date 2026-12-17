@@ -1783,21 +1783,17 @@
         }
 
         .view-hanzi.script-0 .word-face .hz-trad,
-        .view-hanzi.script-1 .word-face .hz-simp,
-        .view-hanzi.script-2 .word-face .hz-trad.same {
+        .view-hanzi.script-1 .word-face .hz-simp {
             opacity: 0;
         }
 
-        /* 双显：两字左右分开，位移用 transform（不重排） */
+        /* 双显：两字左右分开，位移用 transform（不重排）；
+           简繁同形时也左右各显示一次（左简体、右繁体） */
         .view-hanzi.script-2 .word-face .hz-simp {
             transform: translateX(-0.63em);
         }
         .view-hanzi.script-2 .word-face .hz-trad {
             transform: translateX(0.63em);
-        }
-        /* 简繁同形只显示简体时保持居中 */
-        .view-hanzi.script-2 .word-face .hz-simp.same {
-            transform: none;
         }
 
         /* 拼音 / 罗马音 / 音标整行：visibility 保留占位，不触发 layout */
@@ -3915,4 +3911,139 @@
     padding: 0 3px;
     font-size: 10px;
     line-height: 15px;
+}
+
+/* 英语顶栏的默认读音切换按钮：沿用右侧详情里「喇叭 + UK/US」按钮样式，
+   放在 Show English / Show UK IPA 之后，点一下在 UK / US 间切换 */
+.view-ielts .top-bar .top-actions > .audio-pill {
+    order: -1;
+    flex: 0 0 auto;
+}
+
+/* ===== 顶栏 / 目录区的胶囊按钮统一成右侧「喇叭 UK/US」按钮（audio-pill）的样式 =====
+   覆盖：三页顶栏的切换按钮与未收藏/我的收藏按钮、英语目录区「字母 / CEFR / 话题」、
+   进阶学习顶栏「原文 PDF」。默认白底浅蓝边蓝字，悬停浅蓝底；选中态（录音中 / 当前分组 / 已打开的收藏页）蓝底白字 */
+.view-layout .top-bar .top-actions .toggle-btn,
+.view-ielts .stage-info .group-switch .gs-btn,
+.catalog-view .learn-sub-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 13px;
+    border: 1px solid #bbdefb;
+    border-radius: 999px;
+    background: #FFFDF6;
+    color: #1976d2;
+    font-family: "Segoe UI", Arial, "Microsoft YaHei", sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .18s, color .18s, border-color .18s, box-shadow .18s;
+}
+
+.view-layout .top-bar .top-actions .toggle-btn:hover,
+.view-ielts .stage-info .group-switch .gs-btn:hover,
+.catalog-view .learn-sub-btn:hover {
+    background: #e8f0fe;
+    border-color: #90caf9;
+    color: #1976d2;
+}
+
+.view-ielts .stage-info .group-switch { gap: 8px; }
+
+.view-ielts .stage-info .group-switch .gs-btn.active,
+.catalog-view .learn-sub-btn.active {
+    background: #1976d2;
+    border-color: #1976d2;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(25, 118, 210, .25);
+}
+
+/* 顶栏 / 目录区胶囊按钮里的中文不加粗（喇叭 UK/US 按钮本身保持半粗体） */
+.view-layout .top-bar .top-actions .toggle-btn,
+.view-ielts .stage-info .group-switch .gs-btn,
+.catalog-view .learn-sub-btn {
+    font-weight: 400;
+}
+
+/* 状态说明里「默认读音」的喇叭小图标 + 高亮 UK/US */
+.state-hint .hint-speaker {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: -2px;
+    width: 13px;
+    height: 13px;
+    margin-right: 1px;
+    color: #1976d2;
+}
+
+.state-hint .hint-speaker svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 英语详情「例词」整行可点击发音（无词库录音，用浏览器语音；口音跟随顶栏默认读音按钮） */
+.view-ielts .col-item {
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 2px 6px;
+    margin: -2px -6px;
+    transition: background .15s;
+}
+.view-ielts .col-item:hover,
+.view-ielts .col-item.playing { background: #e8f0fe; }
+.view-ielts .col-item.playing .col-en { color: #1976d2; }
+
+/* 英语详情「释义」整行可点击朗读英文解释（浏览器语音，口音跟随顶栏默认读音按钮） */
+.view-ielts .sense-item {
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 2px 6px;
+    margin: -2px -6px;
+    transition: background .15s;
+}
+.view-ielts .sense-item:hover,
+.view-ielts .sense-item.playing { background: #e8f0fe; }
+
+/* 广东话「常用词语（附粤拼）」/ 日语「例词」：点读行与英语例词、释义一样的蓝色高亮条 */
+.view-hanzi .kw-item,
+.view-kana .kw-item {
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 2px 6px;
+    margin: -2px -6px;
+    transition: background .15s;
+}
+.view-hanzi .kw-item:hover,
+.view-hanzi .kw-item.playing,
+.view-kana .kw-item:hover,
+.view-kana .kw-item.playing {
+    background: #e8f0fe;
+}
+
+/* 日语例句可点读：悬停 / 朗读中蓝色高亮（与例词、英语释义、粤语词语一致） */
+.view-kana .ex-item { cursor: pointer; transition: background .15s, border-color .15s; }
+.view-kana .ex-item:hover,
+.view-kana .ex-item.playing { background: #e8f0fe; border-left-color: #1976d2; }
+
+/* 简繁筛选按钮（顯示不同 / 顯示相同）后面的数量角标，样式同「未收藏 / 我的收藏」的数量角标 */
+.view-hanzi .top-bar .top-actions .script-filter-btn .script-count {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: rgba(25, 118, 210, .12);
+    color: #1976d2;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+    text-align: center;
 }

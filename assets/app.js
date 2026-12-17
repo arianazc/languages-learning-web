@@ -387,6 +387,9 @@ function pickTtsVoice(list, lang) {
     if (lang === "zh-HK") {
         return pick(/yue|zh[-_]HK/i) || pick(/zh[-_]CN|zh[-_]Hans|^zh([-_]|$)/i);
     }
+    // 英语优先选对应口音的本机声线（en-GB 英音 / en-US 美音），没有再退回任意英语声线
+    if (/^en[-_]GB$/i.test(lang || "")) return pick(/^en[-_]GB$/i) || pick(/^en[-_]UK$/i) || pick(/^en([-_]|$)/i);
+    if (/^en[-_]US$/i.test(lang || "")) return pick(/^en[-_]US$/i) || pick(/^en([-_]|$)/i);
     const pre = String(lang || "").slice(0, 2).toLowerCase();
     if (!pre) return null;
     return pick(new RegExp("^" + pre + "([-_]|$)", "i"));
@@ -752,7 +755,8 @@ function hzFaceHtml(c, mode) {
     const trad = '<span class="hz-trad">' + escHtml(c) + "</span>";
     if (mode === 0) return simp;
     if (mode === 1) return trad;
-    return sp === c ? simp : simp + trad;
+    // 详情顶部恒显「简体在左、繁体在右」两种写法（同形字也各显示一次，按各自字体渲染）
+    return simp + trad;
 }
 
 /* 卡片用：简繁两版一次性渲染，显示哪版交给 CSS 类，切按钮不触碰卡片 */
@@ -782,9 +786,11 @@ const HanziView = {
             words: markRaw(DATA_HANZI.words),
             stage: 0,
             scriptMode: 0,          // 0 简体（默认）/ 1 繁体 / 2 简体和繁体
+            scriptFilter: "",       // "" 全部（取消）/ "diff" 只显示简繁不同的字 / "same" 只显示简繁同字的字
             hidePinyin: false,
             pinyin: markRaw(window.JYUTPING || {}),
             detail: "",
+            audioKey: "",           // 正在朗读的条目（用于高亮例词行）
             q: "",
             found: "",
             searchTimer: null,
@@ -817,8 +823,27 @@ const HanziView = {
         totalChars() { return this.stages.reduce(function (a, s) { return a + s.length; }, 0); },
         scriptName() { return ["簡體", "繁體", "簡體和繁體"][this.scriptMode]; },
         scriptLabel() { return "顯示" + ["簡體", "繁體", "簡體和繁體"][(this.scriptMode + 1) % 3]; },
+        scriptFilterCounts() {
+            // 全字表里简繁同字 / 不同字的字数（按钮上的数量角标）
+            let diff = 0, total = 0;
+            this.stages.forEach(function (s) {
+                total += s.length;
+                for (let i = 0; i < s.length; i++) {
+                    const c = s.charAt(i);
+                    if (toSimpText(c) !== c) diff++;
+                }
+            });
+            return { diff: diff, same: total - diff };
+        },
+        scriptFilterLabel() {
+            return this.scriptFilter === "" ? "顯示不同" : (this.scriptFilter === "diff" ? "顯示相同" : "取消");
+        },
         stateHint() {
-            return "當前顯示<em>" + this.scriptName + "</em>，" + (this.hidePinyin ? "隱藏拼音" : "顯示拼音");
+            let s = "當前顯示<em>" + this.scriptName + "</em>，" + (this.hidePinyin ? "隱藏拼音" : "顯示拼音");
+            // 简繁筛选生效时追加说明；取消（全部显示）时不加文字
+            if (this.scriptFilter === "same") s += "，<em>顯示簡體繁體同字</em>";
+            else if (this.scriptFilter === "diff") s += "，<em>顯示簡體繁體不同字</em>";
+            return s;
         },
         detailWords() { return (this.words[this.detail] || []); },
         /* ---- 我的收藏 / 未收藏 ---- */
@@ -839,21 +864,32 @@ const HanziView = {
             return n;
         },
         /* 网格里实际显示的四个阶段（保持字表原顺序）：
-           普通 = 全部字表；favView="fav" = 已收藏的字；favView="unfav" = 未收藏的字 */
+           普通 = 全部字表；favView="fav" = 已收藏的字；favView="unfav" = 未收藏的字；
+           scriptFilter="diff" = 简繁不同的字；scriptFilter="same" = 简繁同字（可与收藏视图叠加） */
         gridStages() {
-            if (!this.favView) return this.stages;
+            if (!this.favView && !this.scriptFilter) return this.stages;
             const set = this.favSet;
+            const hasFavView = !!this.favView;
             const keepFav = this.favView === "fav";
+            const filter = this.scriptFilter;
             return this.stages.map(function (s) {
                 let out = "";
-                for (let i = 0; i < s.length; i++) if (!!set[s[i]] === keepFav) out += s[i];
+                for (let i = 0; i < s.length; i++) {
+                    const c = s.charAt(i);
+                    if (hasFavView && (!!set[c] !== keepFav)) continue;
+                    if (filter) {
+                        const diff = toSimpText(c) !== c;
+                        if (filter === "diff" ? !diff : diff) continue;
+                    }
+                    out += c;
+                }
                 return out;
             });
         },
         stageCounts() { return this.gridStages.map(function (s) { return s.length; }); },
         gridGroups() {
             const gs = this.groups, st = this.gridStages;
-            if (!this.favView) return gs;
+            if (!this.favView && !this.scriptFilter) return gs;
             return gs.filter(function (g, i) { return st[i].length > 0; });
         }
     },
@@ -888,9 +924,38 @@ const HanziView = {
         simp(t) {
             return this.scriptMode === 0 ? this.toSimp(t) : t;
         },
-        cycleScript() { this.scriptMode = (this.scriptMode + 1) % 3; },
+        cycleScript() {
+            this.scriptMode = (this.scriptMode + 1) % 3;
+            // 简繁筛选按钮受「顯示繁體」控制：切换显示模式时取消筛选
+            if (this.scriptFilter) this.setScriptFilter("");
+        },
+        /* 简繁筛选按钮：顯示不同 → 顯示相同 → 取消 → … */
+        cycleScriptFilter() {
+            const next = this.scriptFilter === "" ? "diff" : (this.scriptFilter === "diff" ? "same" : "");
+            this.setScriptFilter(next);
+        },
+        setScriptFilter(v) {
+            if (this.scriptFilter === v) return;
+            this.scriptFilter = v;
+            this.found = "";
+            this.invalidateSections();
+            this.$nextTick(() => {
+                const st = this.gridStages;
+                const first = st.findIndex(function (s) { return s.length > 0; });
+                if (first > -1) {
+                    if (!st[this.stage] || !st[this.stage].length) this.stage = first;
+                    const inGrid = st.some(s => s.indexOf(this.detail) > -1);
+                    if (!inGrid) this.detail = (st[this.stage] || st[first]).charAt(0);
+                }
+                if (v) {
+                    const ca = this.contentBox();
+                    if (ca) ca.scrollTop = 0;
+                    this.syncActiveSection();
+                }
+            });
+        },
         escHtml(t) { return escHtml(t); },
-        // 右侧详情大字恒显简体＋繁体（同形只显示简体），不受简繁按钮影响
+        // 右侧详情大字恒显简体＋繁体（简体在左、繁体在右），不受简繁按钮影响
         detailFaceHtml(c) { return hzFaceHtml(c, 2); },
         wordHtml(word) {
             // 例词一律显示简体，与当前简/繁模式无关
@@ -911,7 +976,11 @@ const HanziView = {
         selectStage(i) {
             const list = this.gridStages[i] || "";
             if (!list) {
-                this.showToast(this.favView === "fav" ? "该阶段暂无收藏" : (this.favView === "unfav" ? "该阶段没有未收藏的字" : "该阶段暂无字"));
+                if (this.favView === "fav") this.showToast("该阶段暂无收藏");
+                else if (this.favView === "unfav") this.showToast("该阶段没有未收藏的字");
+                else if (this.scriptFilter === "diff") this.showToast("该阶段暂无简繁不同的字");
+                else if (this.scriptFilter === "same") this.showToast("该阶段暂无简繁同字的字");
+                else this.showToast("该阶段暂无字");
                 return;
             }
             this.stage = i;
@@ -984,7 +1053,23 @@ const HanziView = {
         applyHome() { this.stage = 0; },
         bmIndex(bm) { return (this.stages[Number(bm.group)] || "").indexOf(bm.item); },
         closeDetail() { this.detail = ""; },
-        speak(text) { this.speakText(text, "zh-HK"); },
+        /* 点读：key 用来标记当前正在朗读的条目（例词行蓝色高亮）；再点同一项停止 */
+        speak(text, key) {
+            if (!window.speechSynthesis) { this.showToast("当前浏览器不支持朗读"); return; }
+            key = key || "card";
+            if (this.audioKey === key && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                this.audioKey = "";
+                return;
+            }
+            if (this.audioKey) this.audioKey = "";
+            const u = this.speakText(text, "zh-HK");
+            if (u) {
+                this.audioKey = key;
+                u.onend = () => { if (this.audioKey === key) this.audioKey = ""; };
+                u.onerror = () => { if (this.audioKey === key) this.audioKey = ""; };
+            }
+        },
         onSearchInput() {
             clearTimeout(this.searchTimer);
             const q = (this.q || "").trim();
@@ -1113,6 +1198,7 @@ const HanziView = {
         </span>
         <button class="toggle-btn" :class="{active: scriptMode!==1}" @click="cycleScript()">{{ scriptLabel }}</button>
         <button class="toggle-btn" :class="{active: hidePinyin}" @click="hidePinyin=!hidePinyin">{{ hidePinyin ? '顯示拼音' : '隱藏拼音' }}</button>
+        <button class="toggle-btn script-filter-btn" @click="cycleScriptFilter()" title="筛选简体和繁体同字 / 不同字">{{ scriptFilterLabel }}<span class="script-count" v-if="scriptFilter !== 'same'">{{ scriptFilter === 'diff' ? scriptFilterCounts.same : scriptFilterCounts.diff }}</span></button>
         <div class="top-hints">
           <span class="state-hint" v-html="stateHint"></span>
           <span class="bm-hint" v-if="bmText" @click="locateBookmark" title="点击定位到上次学到的位置">{{ bmText }}</span>
@@ -1145,8 +1231,8 @@ const HanziView = {
       <div class="detail-section">
         <h3>常用词语（附粤拼）</h3>
         <div class="kw-list">
-          <div v-for="w in detailWords" :key="w.word" class="kw-item" :title="'点击朗读 ' + w.word"
-               @click="speak(w.word)">
+          <div v-for="(w,i) in detailWords" :key="w.word" class="kw-item" :class="{playing: audioKey===('kw'+i)}"
+               :title="'点击朗读 ' + w.word" @click="speak(w.word, 'kw' + i)">
             <span class="kw-jp" v-html="wordHtml(w.word)"></span>
             <span class="kw-r">{{ w.jyutping }}</span>
           </div>
@@ -1779,6 +1865,7 @@ const IeltsView = {
             found: "",
             searchTimer: null,
             audioKey: "",       // 正在播放的音频按钮：uk / us / ex / ex2
+            defaultAccent: "uk",   // 默认读音：uk 英式（默认）/ us 美式（点击词卡时播放）
             favView: "",            // "" 普通词表 / "fav" 我的收藏 / "unfav" 未收藏
             favorites: readFavorites(FAVORITES_KEYS.ielts)   // 收藏的词（按收藏顺序）
         };
@@ -1816,9 +1903,11 @@ const IeltsView = {
         modeClass() { return ["mode-both", "mode-cn", "mode-en"][this.mode]; },
         stateHint() {
             const m = ["Chinese & English", "Chinese", "English"][this.mode];
-            if (this.ipaMode === 2) return "Showing <em>" + m + "</em> · IPA hidden";
+            const def = this.defaultAccent === "us" ? "US" : "UK";
+            const spk = '<span class="hint-speaker" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg></span>';
+            if (this.ipaMode === 2) return "Showing <em>" + m + "</em> · IPA hidden · " + spk + "<em>" + def + "</em>";
             const v = this.ipaMode === 0 ? "UK" : "US";
-            return "Showing <em>" + m + "</em> · <em>" + v + "</em> IPA";
+            return "Showing <em>" + m + "</em> · <em>" + v + "</em> IPA · " + spk + "<em>" + def + "</em>";
         },
         wordTotal() { return Object.keys(this.words).length; },
         detailData() { return this.words[this.detail] || null; },
@@ -2007,7 +2096,12 @@ const IeltsView = {
             if (this.groupMode === "topic") return d.t || "";
             return w[0].toUpperCase();
         },
-        openDetail(w) { this.detail = w; this.speak(w); this.markPick(w, w); },
+        openDetail(w) {
+            this.detail = w;
+            this.markPick(w, w);
+            // 先让 detail 监听里的 stopAudio 停掉上一段，再按「默认读音」播当前词
+            this.$nextTick(() => { this.playDefaultWordAudio(); });
+        },
         curGroupKey() { return this.letter; },
         applyBookmark(bm) {
             if (bm.mode) this.groupMode = bm.mode;
@@ -2039,7 +2133,42 @@ const IeltsView = {
             return d.us || d.uk || "";
         },
         langBtnLabel() { return ["Show Chinese", "Show English", "Show both"][this.mode]; },
-        speak(text) { this.speakText(text, "en-GB"); },
+        speak(text, accent) {
+            this.speakText(text, accent === "us" ? "en-US" : "en-GB");
+        },
+        /* 切换默认读音：英式 UK ↔ 美式 US（点击词卡、详情词时播放） */
+        toggleDefaultAccent() {
+            this.defaultAccent = this.defaultAccent === "us" ? "uk" : "us";
+        },
+        /* 默认读音播放：优先词库录音（按当前默认读音选 uk/ 或 us/，需联网），
+           加载失败时退回浏览器朗读（en-GB / en-US） */
+        playDefaultWordAudio() {
+            const w = this.detail;
+            if (!w) return;
+            const accent = this.defaultAccent === "us" ? "us" : "uk";
+            const d = this.detailData;
+            if (!d || !d.id) { this.speak(w, accent); return; }
+            this.stopAudio();
+            let base = 0;
+            const audio = new Audio();
+            this._audio = audio;
+            this.audioKey = accent;      // 与详情里的 UK / US 按钮共用播放状态
+            audio.onended = () => { if (this._audio === audio) this.audioKey = ""; };
+            audio.onerror = () => {
+                if (this._audio !== audio) return;
+                if (base === 0 && IELTS_AUDIO_BASES[1]) {
+                    base = 1;
+                    audio.src = IELTS_AUDIO_BASES[1] + accent + "/" + d.id + ".mp3";
+                    audio.play().catch(function () { });
+                    return;
+                }
+                this.audioKey = "";
+                // 词库录音加载失败（例如离线）：退回浏览器朗读
+                this.speak(this.detail, accent);
+            };
+            audio.src = IELTS_AUDIO_BASES[0] + accent + "/" + d.id + ".mp3";
+            audio.play().catch(function () { });
+        },
         /* ---- 单词 / 例句音频：按词条 id 拼地址在线播放（word-atlas 开放数据，需联网） ---- */
         stopAudio() {
             if (this._audio) {
@@ -2104,6 +2233,40 @@ const IeltsView = {
             this.stopAudio();
             const plain = String(e[0]).replace(/<[^>]+>/g, "");
             const u = this.speakText(plain, accent === "uk" ? "en-GB" : "en-US");
+            if (u) {
+                this.audioKey = key;
+                u.onend = () => { if (this.audioKey === key) this.audioKey = ""; };
+                u.onerror = () => { if (this.audioKey === key) this.audioKey = ""; };
+            }
+        },
+        /* 释义里的英文解释可点击朗读：没有词库录音，用浏览器语音合成；
+           口音跟随顶栏「默认读音」按钮（UK → en-GB / US → en-US） */
+        playSenseAudio(i) {
+            const s = this.detailSenses[i];
+            if (!s || !s[2]) return;
+            const key = "sense" + i;
+            if (!window.speechSynthesis) { this.showToast("当前浏览器不支持朗读"); return; }
+            if (this.audioKey === key && window.speechSynthesis.speaking) { this.stopAudio(); return; }
+            this.stopAudio();
+            const accent = this.defaultAccent === "us" ? "us" : "uk";
+            const u = this.speakText(s[2], accent === "uk" ? "en-GB" : "en-US");
+            if (u) {
+                this.audioKey = key;
+                u.onend = () => { if (this.audioKey === key) this.audioKey = ""; };
+                u.onerror = () => { if (this.audioKey === key) this.audioKey = ""; };
+            }
+        },
+        /* 例词（搭配短语）没有词库录音，点击时用浏览器语音合成朗读；
+           口音跟随顶栏「默认读音」按钮（UK → en-GB / US → en-US） */
+        playColAudio(i) {
+            const c = this.detailCol[i];
+            if (!c) return;
+            const key = "col" + i;
+            if (!window.speechSynthesis) { this.showToast("当前浏览器不支持朗读"); return; }
+            if (this.audioKey === key && window.speechSynthesis.speaking) { this.stopAudio(); return; }
+            this.stopAudio();
+            const accent = this.defaultAccent === "us" ? "us" : "uk";
+            const u = this.speakText(c.en, accent === "uk" ? "en-GB" : "en-US");
             if (u) {
                 this.audioKey = key;
                 u.onend = () => { if (this.audioKey === key) this.audioKey = ""; };
@@ -2247,6 +2410,11 @@ const IeltsView = {
         </span>
         <button class="toggle-btn" :class="{active: mode!==0}" @click="cycleLang()">{{ langBtnLabel() }}</button>
         <button class="toggle-btn" :class="{active: ipaMode!==0}" @click="cycleIpa()">{{ ipaBtnLabel() }}</button>
+        <button class="audio-pill default-accent-pill" @click="toggleDefaultAccent()"
+                :title="'默认读音：' + (defaultAccent==='us' ? '美式 US' : '英式 UK') + '（点击切换）'">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg>
+          <span>{{ defaultAccent === 'us' ? 'US' : 'UK' }}</span>
+        </button>
         <div class="top-hints">
           <span class="state-hint" v-html="stateHint"></span>
           <span class="bm-hint" v-if="bmText" @click="locateBookmark" title="点击定位到上次学到的位置">{{ bmText }}</span>
@@ -2281,7 +2449,7 @@ const IeltsView = {
               :title="isFav ? '取消收藏' : '收藏'" :aria-label="isFav ? '取消收藏' : '收藏'">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 L14.8 8.5 L20.7 9.6 L16.6 13.9 L17.4 19.8 L12 17.2 L6.6 19.8 L7.4 13.9 L3.3 9.6 L9.2 8.5 Z"></path></svg>
       </button>
-      <div class="detail-word" v-if="detail" @click="speak(detail)">{{ detail }}</div>
+      <div class="detail-word" v-if="detail" @click="playDefaultWordAudio()" title="点击朗读默认读音">{{ detail }}</div>
       <div class="detail-ipa">{{ detailIpa }}</div>
       <div class="detail-audio-row" v-if="detail">
         <button class="audio-pill" :class="{playing: audioKey==='uk'}" @click="playAudio('uk')" title="播放英式发音">
@@ -2297,7 +2465,10 @@ const IeltsView = {
       <div class="detail-section senses" v-show="mode!==2">
         <h3>释义</h3>
         <div class="sense-list">
-          <div v-for="(s,i) in detailSenses" :key="i" class="sense-item">
+          <div v-for="(s,i) in detailSenses" :key="i" class="sense-item"
+               :class="{playing: audioKey===('sense'+i)}"
+               @click="playSenseAudio(i)"
+               :title="'点击朗读英文释义（' + (defaultAccent === 'us' ? '美音 US' : '英音 UK') + '）'">
             <span class="sense-pos">{{ s[0] }}</span>
             <div class="sense-body">
               <span class="sense-zh">{{ s[1] }}</span>
@@ -2311,7 +2482,10 @@ const IeltsView = {
       <div class="detail-section collocations" v-if="detailCol.length">
         <h3>例词</h3>
         <div class="col-list">
-          <div v-for="(c,i) in detailCol" :key="i" class="col-item">
+          <div v-for="(c,i) in detailCol" :key="i" class="col-item"
+               :class="{playing: audioKey===('col'+i)}"
+               @click="playColAudio(i)"
+               :title="'点击朗读（' + (defaultAccent === 'us' ? '美音 US' : '英音 UK') + '）'">
             <span class="col-en" v-html="colEnHtml(c.en)"></span><span class="col-zh">{{ c.zh }}</span>
           </div>
         </div>
@@ -2366,6 +2540,7 @@ const KanaView = {
             group: "",
             showRomaji: true,    // 是否显示罗马音
             detail: "",
+            audioKey: "",           // 正在朗读的条目（用于高亮例词行）
             q: "",
             found: "",
             searchTimer: null,
@@ -2637,12 +2812,27 @@ const KanaView = {
             this.detail = h;
             const kk = this.index[h];
             this.markPick(h, kk && kk.cell ? kk.cell.h : h);
-            const k = this.index[h];
-            if (k && k.cell.words && k.cell.words.length) this.speak(k.cell.words[0].j);
-            else this.speak(h);
+            // 点左侧假名卡 / 右侧顶部「あ ア」：直接读这个假名本身的音
+            this.speak(h, "card");
         },
         closeDetail() { this.detail = ""; },
-        speak(text) { this.speakText(text, "ja-JP"); },
+        /* 点读：key 用来标记当前正在朗读的条目（例词行蓝色高亮）；再点同一项停止 */
+        speak(text, key) {
+            if (!window.speechSynthesis) { this.showToast("当前浏览器不支持朗读"); return; }
+            key = key || "card";
+            if (this.audioKey === key && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                this.audioKey = "";
+                return;
+            }
+            if (this.audioKey) this.audioKey = "";
+            const u = this.speakText(text, "ja-JP");
+            if (u) {
+                this.audioKey = key;
+                u.onend = () => { if (this.audioKey === key) this.audioKey = ""; };
+                u.onerror = () => { if (this.audioKey === key) this.audioKey = ""; };
+            }
+        },
         allCells() {
             const arr = [];
             this.groups.forEach(g => g.cells.forEach(c => arr.push(c)));
@@ -2811,7 +3001,8 @@ const KanaView = {
       <div class="detail-section">
         <h3>例词</h3>
         <div class="kw-list">
-          <div v-for="(w,i) in detailWords" :key="i" class="kw-item">
+          <div v-for="(w,i) in detailWords" :key="i" class="kw-item" :class="{playing: audioKey===('kw'+i)}"
+               :title="'点击朗读 ' + w.j" @click="speak(w.j, 'kw' + i)">
             <span class="kw-k" v-if="w.k && w.k !== '—'">{{ w.k }}</span>
             <span class="kw-jp" v-html="kanaHi(w.j)"></span>
             <span class="kw-r">{{ w.r }}</span>
@@ -2824,7 +3015,8 @@ const KanaView = {
       <div class="detail-section">
         <h3>例句</h3>
         <div class="ex-list">
-          <div v-for="(s,i) in detailSents" :key="i" class="ex-item">
+          <div v-for="(s,i) in detailSents" :key="i" class="ex-item" :class="{playing: audioKey===('ex'+i)}"
+               :title="'点击朗读 ' + s.j" @click="speak(s.j, 'ex' + i)">
             <div class="ex-en">{{ i+1 }}. <span v-html="kanaHi(s.j)"></span></div>
             <div class="ex-r">{{ s.r }}</div>
             <div class="ex-zh">{{ s.c }}</div>
