@@ -1,0 +1,13 @@
+# 本地运行/学习记录（由 server.js 在运行时生成）
+data/study-log.json
+
+# 旧版本与备份文件
+_old/
+语言学习.单文件备份.html
+.workbuddy/
+
+# 系统与编辑器临时文件
+Thumbs.db
+.DS_Store
+node_modules/
+*.log
