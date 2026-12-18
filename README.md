@@ -5,6 +5,8 @@
 
 A ready-to-use web app for learning three languages in one place: **Cantonese, English (IELTS vocabulary), and Japanese (kana)**. No installation or build step required — just open it in a browser.
 
+![春 · Spring](assets/brand/spring.svg) ![夏 · Summer](assets/brand/summer.svg) ![秋 · Autumn](assets/brand/autumn.svg) ![冬 · Winter](assets/brand/winter.svg)
+
 [中文说明](#中文说明) ｜ [English](#english)
 
 ---

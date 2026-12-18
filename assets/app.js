@@ -3226,6 +3226,20 @@ const App = {
                 { id: "kana", name: "日本語学習", view: "kana-view" }
             ],
             run: studyRun,
+            // 每次新打开页面检查一次月份；同一标签页刷新沿用已记录月份
+            seasonMonth: (() => {
+                try {
+                    const opened = sessionStorage.getItem("study_season_opened_v1");
+                    const savedMonth = sessionStorage.getItem("study_season_month_v1");
+                    if (opened && savedMonth !== null && !isNaN(+savedMonth)) return +savedMonth;
+                    const m = new Date().getMonth();
+                    sessionStorage.setItem("study_season_opened_v1", "1");
+                    sessionStorage.setItem("study_season_month_v1", String(m));
+                    return m;
+                } catch (e) {
+                    return new Date().getMonth();
+                }
+            })(),
             gsToast: { msg: "", show: false, timer: null },
             chartOpen: false,
             chartRange: "7",       // 7 / 30 / 365，默认最近 7 天
@@ -3237,6 +3251,14 @@ const App = {
         };
     },
     computed: {
+        /* 品牌区季节主题：1–3月春、4–6月夏、7–9月秋、10–12月冬 */
+        season() {
+            const m = this.seasonMonth;
+            if (m < 3) return "spring";
+            if (m < 6) return "summer";
+            if (m < 9) return "autumn";
+            return "winter";
+        },
         currentView() {
             const t = this.tabs.find(x => x.id === this.active);
             return t ? t.view : "hanzi-view";
@@ -3429,10 +3451,28 @@ const App = {
     template: `
 <div class="app">
   <header class="app-tabs">
-    <div class="app-brand">
-      <span class="brand-snow" aria-hidden="true">
+    <div class="app-brand" :class="'season-' + season">
+      <span v-if="season==='winter'" class="brand-snow" aria-hidden="true">
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span v-else-if="season==='spring'" class="brand-spring" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span v-else-if="season==='summer'" class="brand-summer" aria-hidden="true">
+        <span class="pool-shimmer shimmer-a"></span>
+        <span class="pool-shimmer shimmer-b"></span>
+        <span class="dive-splash"></span>
+        <i class="pool-glint gl1"></i><i class="pool-glint gl2"></i>
+        <i class="pool-glint gl3"></i><i class="pool-glint gl4"></i>
+        <i class="pool-glint gl5"></i><i class="pool-glint gl6"></i>
+      </span>
+      <span v-else class="brand-autumn" aria-hidden="true">
+        <svg class="halloween-bat bat1" viewBox="0 0 28 14"><path d="M14 6C12 2 9 1 6 2c1 1.5 1.5 3 0 5 2-1 4-.5 5.5 1 1-1.2 1.7-1.5 2.5.5.8-2 1.5-1.7 2.5-.5C18 6.5 20 6 22 7c-1.5-2-1-3.5 0-5-3-1-6 0-8 4Z" fill="currentColor"/></svg>
+        <svg class="halloween-bat bat2" viewBox="0 0 28 14"><path d="M14 6C12 2 9 1 6 2c1 1.5 1.5 3 0 5 2-1 4-.5 5.5 1 1-1.2 1.7-1.5 2.5.5.8-2 1.5-1.7 2.5-.5C18 6.5 20 6 22 7c-1.5-2-1-3.5 0-5-3-1-6 0-8 4Z" fill="currentColor"/></svg>
+        <i class="autumn-spark sp1"></i><i class="autumn-spark sp2"></i>
+        <i class="autumn-spark sp3"></i><i class="autumn-spark sp4"></i>
       </span>
       <span class="brand-logo-wrap">
         <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
@@ -3441,14 +3481,54 @@ const App = {
           <path d="M16 10.4v12.1" stroke="#1976d2" stroke-width="1.4" stroke-linecap="round"></path>
           <path d="M10.2 13.4h3.4M10.2 16.4h3.4M18.4 13.4h3.4M18.4 16.4h3.4" stroke="#1976d2" stroke-width="1.2" stroke-linecap="round"></path>
         </svg>
-        <svg class="santa-hat" viewBox="0 0 32 28" aria-hidden="true">
+        <svg v-if="season==='winter'" class="santa-hat" viewBox="0 0 32 28" aria-hidden="true">
           <path d="M25 22 C23 12 18 5 8 3 C11 8 12 15 6 22 Z" fill="#E53935"></path>
           <path d="M22 22 C20 15 17 10 12 7 C15 11 16 16 15 22 Z" fill="#C62828" opacity="0.35"></path>
           <rect x="3.5" y="20.5" width="26" height="6.5" rx="3.25" fill="#fff" stroke="#D6E4F2" stroke-width="0.9"></rect>
           <circle cx="7.6" cy="3.3" r="3.3" fill="#fff" stroke="#D6E4F2" stroke-width="0.9"></circle>
         </svg>
+        <svg v-else-if="season==='spring'" class="season-accessory pikmin-flower" viewBox="0 0 26 22" aria-hidden="true">
+          <path d="M13 21.2C12.6 18.4 12.4 15.6 12.8 12.6" stroke="#43A047" stroke-width="2" fill="none" stroke-linecap="round"></path>
+          <path d="M12.8 18.1C9.8 17.6 6.9 15.7 5.4 13.4 8 13.2 11 14.7 12.8 18.1Z" fill="#66BB6A"></path>
+          <path d="M12.8 16.2C14.8 12.6 18 10.8 21 10.9 19.8 14.2 16.7 16.2 12.8 16.2Z" fill="#81C784"></path>
+          <path d="M12.9 18.2C10.8 18.2 8.9 17.7 7.3 16.8" stroke="#43A047" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".5"></path>
+          <g transform="translate(12.8 8.2)">
+            <g class="pikmin-bloom">
+              <ellipse cx="0" cy="-3.9" rx="2.8" ry="3.9" fill="#FFF4F9" stroke="#F48FB1" stroke-width=".75"></ellipse>
+              <ellipse cx="0" cy="-3.9" rx="2.8" ry="3.9" fill="#FFF4F9" stroke="#F48FB1" stroke-width=".75" transform="rotate(72)"></ellipse>
+              <ellipse cx="0" cy="-3.9" rx="2.8" ry="3.9" fill="#FFF4F9" stroke="#F48FB1" stroke-width=".75" transform="rotate(144)"></ellipse>
+              <ellipse cx="0" cy="-3.9" rx="2.8" ry="3.9" fill="#FFF4F9" stroke="#F48FB1" stroke-width=".75" transform="rotate(216)"></ellipse>
+              <ellipse cx="0" cy="-3.9" rx="2.8" ry="3.9" fill="#FFF4F9" stroke="#F48FB1" stroke-width=".75" transform="rotate(288)"></ellipse>
+              <circle r="2.6" fill="#FFD54F" stroke="#F9A825" stroke-width=".55"></circle>
+              <circle cx="-.9" cy="-.9" r=".7" fill="#FFF59D" opacity=".9"></circle>
+            </g>
+          </g>
+        </svg>
       </span>
       <span class="brand-text">語言學習系統</span>
+      <svg v-if="season==='autumn'" class="season-accessory pumpkin" viewBox="0 0 28 26" aria-hidden="true">
+        <path d="M14 6C14 3.5 15.5 2 17.5 2" stroke="#5D4037" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M15 5C17 3 20 3 21 4.2 19 5.4 17 5.6 15 5Z" fill="#66BB6A"></path>
+        <ellipse cx="14" cy="14" rx="11" ry="8.5" fill="#FB8C00"></ellipse>
+        <path d="M14 5.8C10 8 10 20 14 22.2M14 5.8C18 8 18 20 14 22.2" stroke="#EF6C00" stroke-width="1.2" fill="none"></path>
+        <path d="M8 12 10.5 14.2 7.5 14.8Z" fill="#4E342E"></path>
+        <path d="M20 12 17.5 14.2 20.5 14.8Z" fill="#4E342E"></path>
+        <path d="M9 17Q14 21 19 17Q16.5 19 14 18Q11.5 19 9 17Z" fill="#4E342E"></path>
+      </svg>
+      <span v-if="season==='summer'" class="brand-swimmer" aria-hidden="true">
+        <svg viewBox="0 0 36 40">
+          <path d="M15.4 25 15 36" stroke="#FFBF8A" stroke-width="3.2" stroke-linecap="round" fill="none"></path>
+          <path d="M20.6 25 21 36" stroke="#FFAD73" stroke-width="3.2" stroke-linecap="round" fill="none"></path>
+          <path d="M14 15C11.4 10.4 12 5.4 16.8 1.8" stroke="#FFBF8A" stroke-width="3" stroke-linecap="round" fill="none"></path>
+          <path d="M22 15C24.6 10.4 24 5.4 19.2 1.8" stroke="#FFAD73" stroke-width="3" stroke-linecap="round" fill="none"></path>
+          <circle cx="18" cy="1.8" r="1.6" fill="#FFD0A0"></circle>
+          <path d="M13.8 14.5C13.2 12.5 15 11.5 18 11.5 21 11.5 22.8 12.5 22.2 14.5L21.8 24C21.6 26.2 20.4 27.2 18 27.2 15.6 27.2 14.4 26.2 14.2 24Z" fill="#FF6F61"></path>
+          <path d="M15 17.2C17 18.2 19 18.2 21 17.2" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" fill="none" stroke-linecap="round"></path>
+          <circle cx="18" cy="8.8" r="4.7" fill="#FFD0A0"></circle>
+          <path d="M13.3 8.4C13.6 3.8 19.2 2.8 22.7 6.1 22.9 7.1 22.8 8.1 22.5 9.1 19.9 6.9 15.9 7.1 13.3 8.4Z" fill="#26C6DA"></path>
+          <path d="M14.7 9.5Q18 11 21.3 9.5" stroke="#1976d2" stroke-width="1.2" fill="none" stroke-linecap="round"></path>
+        </svg>
+      </span>
     </div>
     <button v-for="t in tabs" :key="t.id" class="tab" :class="{active: active===t.id}" @click="selectTab(t.id)">
       <span class="tab-name">{{ t.name }}</span>

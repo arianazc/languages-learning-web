@@ -4159,3 +4159,318 @@
     top: -18px;
     left: -3px;
 }
+
+/* ===== 品牌区四季主题（1–3 春 / 4–6 夏 / 7–9 秋 / 10–12 冬，冬季保持原有样式） ===== */
+
+/* 春季：嫩绿底色 + 落英缤纷 */
+.app-brand.season-spring {
+    background: linear-gradient(180deg, #C9EDC0 0%, #EFF9E7 100%);
+    border-color: #A7D79B;
+}
+
+.brand-spring {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.brand-spring i {
+    position: absolute;
+    top: -8px;
+    width: 6px;
+    height: 4px;
+    border-radius: 80% 20% 75% 25% / 65% 45% 55% 35%;
+    background: #F48FB1;
+    box-shadow: 0 0 2px rgba(244, 143, 177, .35);
+    opacity: 0;
+    animation: brandPetalFall 5.6s linear infinite;
+}
+
+.brand-spring i:nth-child(3n) { background: #F8BBD0; box-shadow: none; }
+.brand-spring i:nth-child(4n) { background: #A5D6A7; width: 5px; height: 4px; box-shadow: 0 0 2px rgba(102, 187, 106, .35); }
+
+@keyframes brandPetalFall {
+    0% { transform: translate3d(0, -7px, 0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    45% { transform: translate3d(calc(var(--drift, 5px) * .6), 16px, 0) rotate(160deg); opacity: 1; }
+    80% { opacity: .95; }
+    100% { transform: translate3d(var(--drift, 6px), 46px, 0) rotate(340deg); opacity: 0; }
+}
+
+.brand-spring i:nth-child(1) { left: 4%; --drift: 5px; animation-duration: 5.2s; animation-delay: -0.5s; }
+.brand-spring i:nth-child(2) { left: 11%; --drift: -3px; animation-duration: 4.8s; animation-delay: -1.7s; }
+.brand-spring i:nth-child(3) { left: 18%; --drift: 6px; animation-duration: 6.1s; animation-delay: -3.1s; }
+.brand-spring i:nth-child(4) { left: 25%; --drift: -5px; animation-duration: 5.4s; animation-delay: -2.3s; }
+.brand-spring i:nth-child(5) { left: 31%; --drift: 4px; animation-duration: 5.8s; animation-delay: -0.9s; }
+.brand-spring i:nth-child(6) { left: 38%; --drift: -4px; animation-duration: 5s; animation-delay: -3.6s; }
+.brand-spring i:nth-child(7) { left: 44%; --drift: 6px; animation-duration: 6.4s; animation-delay: -1.2s; }
+.brand-spring i:nth-child(8) { left: 51%; --drift: -3px; animation-duration: 5.1s; animation-delay: -4s; }
+.brand-spring i:nth-child(9) { left: 58%; --drift: 5px; animation-duration: 5.9s; animation-delay: -2.7s; }
+.brand-spring i:nth-child(10) { left: 64%; --drift: -6px; animation-duration: 4.7s; animation-delay: -0.3s; }
+.brand-spring i:nth-child(11) { left: 71%; --drift: 4px; animation-duration: 6.2s; animation-delay: -3.4s; }
+.brand-spring i:nth-child(12) { left: 77%; --drift: -4px; animation-duration: 5.3s; animation-delay: -1.9s; }
+.brand-spring i:nth-child(13) { left: 83%; --drift: 5px; animation-duration: 5.6s; animation-delay: -4.3s; }
+.brand-spring i:nth-child(14) { left: 88%; --drift: -3px; animation-duration: 4.9s; animation-delay: -2.1s; }
+.brand-spring i:nth-child(15) { left: 93%; --drift: 4px; animation-duration: 6s; animation-delay: -1s; }
+.brand-spring i:nth-child(16) { left: 97%; --drift: -4px; animation-duration: 5.4s; animation-delay: -3.7s; }
+
+.season-accessory {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* 春天：Logo 头顶冒出一朵皮克敏小花，茎叶摇曳、花冠轻轻绽放 */
+.pikmin-flower {
+    top: -20px;
+    left: 0;
+    width: 26px;
+    height: 22px;
+    transform-origin: 50% 95%;
+    filter: drop-shadow(0 1px 1px rgba(30, 70, 40, .2));
+    animation: brandPikminSway 3.4s ease-in-out infinite;
+}
+
+.pikmin-bloom {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+        brandPikminBloom 0.85s cubic-bezier(.34, 1.56, .64, 1) both,
+        brandPikminPulse 2.6s ease-in-out 0.85s infinite;
+}
+
+@keyframes brandPikminSway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3.5deg); }
+}
+
+@keyframes brandPikminBloom {
+    0% { transform: scale(.2) rotate(-25deg); opacity: 0; }
+    70% { transform: scale(1.1) rotate(6deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes brandPikminPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.08) rotate(4deg); }
+}
+
+/* 夏季：蓝色泳池马赛克小格子 + 波光粼粼 + 穿泳衣的小人 */
+.app-brand.season-summer {
+    background: #8FD7F2;
+    border-color: #6EC6E6;
+    padding-right: 50px;
+}
+
+.brand-summer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    background-color: #8FD7F2;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .42) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .42) 1px, transparent 1px),
+        linear-gradient(45deg, rgba(255, 255, 255, .15) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, .15) 75%),
+        linear-gradient(45deg, rgba(25, 118, 210, .10) 25%, transparent 25%, transparent 75%, rgba(25, 118, 210, .10) 75%);
+    background-size: 7px 7px, 7px 7px, 14px 14px, 14px 14px;
+    background-position: 0 0, 0 0, 0 0, 7px 7px;
+}
+
+.pool-shimmer {
+    position: absolute;
+    left: -35%;
+    top: -70%;
+    width: 170%;
+    height: 240%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.pool-shimmer.shimmer-a {
+    opacity: .62;
+    background: repeating-linear-gradient(118deg, transparent 0 7px, rgba(255, 255, 255, .55) 10px, transparent 14px 24px);
+    filter: blur(.35px);
+    animation: brandShimmerA 3.8s ease-in-out infinite;
+}
+
+.pool-shimmer.shimmer-b {
+    opacity: .42;
+    background: repeating-linear-gradient(62deg, transparent 0 11px, rgba(255, 255, 255, .45) 15px, transparent 20px 33px);
+    filter: blur(.45px);
+    animation: brandShimmerB 4.8s ease-in-out infinite;
+}
+
+@keyframes brandShimmerA {
+    0%, 100% { transform: translate3d(-16px, -6px, 0); }
+    50% { transform: translate3d(14px, 6px, 0); }
+}
+
+@keyframes brandShimmerB {
+    0%, 100% { transform: translate3d(16px, 5px, 0); }
+    50% { transform: translate3d(-14px, -5px, 0); }
+}
+
+.pool-glint {
+    position: absolute;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 5px 2px rgba(255, 255, 255, .9);
+    opacity: 0;
+    animation: brandPoolGlint 2.4s ease-in-out infinite;
+}
+
+.pool-glint.gl1 { left: 11%; top: 20%; animation-delay: -.2s; }
+.pool-glint.gl2 { left: 27%; top: 64%; width: 2px; height: 2px; animation-delay: -1.1s; animation-duration: 2.9s; }
+.pool-glint.gl3 { left: 43%; top: 18%; animation-delay: -1.8s; animation-duration: 2.2s; }
+.pool-glint.gl4 { left: 58%; top: 69%; width: 3px; height: 3px; animation-delay: -.6s; animation-duration: 3.1s; }
+.pool-glint.gl5 { left: 73%; top: 24%; animation-delay: -2.2s; animation-duration: 2.6s; }
+.pool-glint.gl6 { left: 91%; top: 68%; width: 2px; height: 2px; animation-delay: -1.4s; animation-duration: 3s; }
+
+@keyframes brandPoolGlint {
+    0%, 100% { transform: scale(.3); opacity: 0; }
+    45% { transform: scale(1.35); opacity: 1; }
+    65% { transform: scale(1); opacity: .85; }
+}
+
+.brand-swimmer {
+    position: absolute;
+    right: 0;
+    top: -12px;
+    width: 36px;
+    height: 40px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(13, 71, 161, .18));
+    transform-origin: 50% 50%;
+    animation: brandDive 3.2s ease-in-out infinite;
+}
+
+.brand-swimmer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.dive-splash {
+    position: absolute;
+    right: 4px;
+    bottom: 1px;
+    width: 26px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    box-shadow: 0 0 4px rgba(255, 255, 255, .55);
+    opacity: 0;
+    animation: brandDiveSplash 3.2s ease-out infinite;
+}
+
+@keyframes brandDive {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+    15% { transform: translate3d(0, -4px, 0) rotate(-5deg); opacity: 1; }
+    35% { transform: translate3d(-4px, -7px, 0) rotate(-45deg); opacity: 1; }
+    58% { transform: translate3d(-9px, 2px, 0) rotate(-105deg); opacity: 1; }
+    70% { transform: translate3d(-10px, 10px, 0) rotate(-125deg); opacity: 0; }
+    82% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    92% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+}
+
+@keyframes brandDiveSplash {
+    0%, 56% { transform: scale(.3); opacity: 0; }
+    65% { transform: scale(.8); opacity: .95; }
+    78% { transform: scale(1.3); opacity: .65; }
+    88%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* 秋季：暖橙底色 + 万圣节南瓜灯与飞蝠 */
+.app-brand.season-autumn {
+    background: linear-gradient(180deg, #FFE0B4 0%, #FFF4E2 100%);
+    border-color: #F0BE83;
+}
+
+.brand-autumn {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.halloween-bat {
+    position: absolute;
+    left: -20px;
+    width: 15px;
+    height: 8px;
+    color: #4A2C5A;
+    opacity: 0;
+    animation: brandBatCross 7.5s linear infinite;
+}
+
+.halloween-bat path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: brandBatFlap 0.32s ease-in-out infinite alternate;
+}
+
+.halloween-bat.bat1 { top: 4px; }
+.halloween-bat.bat2 { top: 20px; width: 11px; height: 6px; color: #5D3A6E; animation-duration: 9.5s; animation-delay: 2.8s; }
+
+@keyframes brandBatCross {
+    0% { transform: translate3d(0, 3px, 0) rotate(-4deg); opacity: 0; }
+    12% { opacity: .9; }
+    50% { transform: translate3d(100px, -4px, 0) rotate(4deg); opacity: .85; }
+    88% { opacity: .8; }
+    100% { transform: translate3d(205px, 1px, 0) rotate(-3deg); opacity: 0; }
+}
+
+@keyframes brandBatFlap {
+    from { transform: scaleY(.55); }
+    to { transform: scaleY(1.05); }
+}
+
+.autumn-spark {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #FFB74D;
+    box-shadow: 0 0 4px rgba(255, 152, 0, .85);
+    opacity: 0;
+    animation: brandSparkFloat 3.8s ease-in-out infinite;
+}
+
+.autumn-spark.sp1 { left: 32%; bottom: 4px; animation-delay: -0.5s; }
+.autumn-spark.sp2 { left: 49%; bottom: 2px; background: #BA68C8; box-shadow: 0 0 4px rgba(186, 104, 200, .8); animation-duration: 4.4s; animation-delay: -2s; }
+.autumn-spark.sp3 { left: 63%; bottom: 5px; animation-duration: 3.4s; animation-delay: -1.2s; }
+.autumn-spark.sp4 { left: 79%; bottom: 3px; background: #BA68C8; animation-duration: 4s; animation-delay: -3s; }
+
+@keyframes brandSparkFloat {
+    0% { transform: translateY(6px) scale(.5); opacity: 0; }
+    35% { opacity: .95; }
+    100% { transform: translateY(-10px) scale(1.1); opacity: 0; }
+}
+
+.pumpkin {
+    top: -11px;
+    right: -12px;
+    left: auto;
+    width: 24px;
+    height: 22px;
+    transform-origin: 50% 40%;
+    filter: drop-shadow(0 1px 1px rgba(120, 60, 10, .22));
+    animation: brandPumpkinBob 3s ease-in-out infinite;
+}
+
+@keyframes brandPumpkinBob {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50% { transform: rotate(4deg) translateY(.5px); }
+}
