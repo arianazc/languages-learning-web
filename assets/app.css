@@ -2835,8 +2835,10 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* 悬停高亮：柱体本身是很浅的马卡龙色，提亮（brightness>1）会冲淡到接近底色而看不见；
+   改为略压暗 + 提高饱和度，既保留悬停反馈，又能看清各段颜色 */
 .gsc-col:hover .gsc-stack {
-    filter: brightness(1.12);
+    filter: saturate(1.35) brightness(0.93);
 }
 
 .gsc-empty {
@@ -3531,6 +3533,15 @@
 .view-ielts .ex-item {
     position: relative;
     padding-right: 118px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+/* 点击例句正文：跟随顶栏「默认读音」按钮（UK / US）朗读；悬停 / 朗读中与释义、例词一样蓝色高亮 */
+.view-ielts .ex-item:hover,
+.view-ielts .ex-item.playing {
+    background: #e8f0fe;
+    border-left-color: #1976d2;
 }
 
 .view-ielts .ex-audio-btns {

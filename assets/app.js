@@ -512,7 +512,7 @@ const studyMixin = {
             };
             this.bm = bm;
             writeBookmark(BOOKMARK_KEYS[this.langId], bm);
-            this.detail = "";      // 收起详情，露出卡片
+            // 停止学习后保持右侧详情停留在当前显示的字 / 词 / 假名上，只滚动定位到书签卡
             this.gotoBookmark();
         },
         gotoBookmark() {
@@ -1865,7 +1865,7 @@ const IeltsView = {
             found: "",
             searchTimer: null,
             audioKey: "",       // 正在播放的音频按钮：uk / us / ex / ex2
-            defaultAccent: "uk",   // 默认读音：uk 英式（默认）/ us 美式（点击词卡时播放）
+            defaultAccent: "us",   // 默认读音：us 美式（默认）/ uk 英式（点击词卡、释义、例词、例句时播放）
             favView: "",            // "" 普通词表 / "fav" 我的收藏 / "unfav" 未收藏
             favorites: readFavorites(FAVORITES_KEYS.ielts)   // 收藏的词（按收藏顺序）
         };
@@ -2494,7 +2494,10 @@ const IeltsView = {
       <div class="detail-section">
         <h3>例句</h3>
         <div class="ex-list">
-          <div v-for="(e,i) in detailEx" :key="i" class="ex-item">
+          <div v-for="(e,i) in detailEx" :key="i" class="ex-item"
+               :class="{playing: audioKey===('ex'+i+'uk') || audioKey===('ex'+i+'us')}"
+               @click="playExAudio(i, defaultAccent === 'us' ? 'us' : 'uk')"
+               :title="'点击朗读例句（' + (defaultAccent === 'us' ? '美音 US' : '英音 UK') + '）'">
             <div class="ex-audio-btns">
               <button class="ex-audio-btn" :class="{playing: audioKey===('ex'+i+'uk')}"
                       @click.stop="playExAudio(i, 'uk')" :title="exAudioTitle(i, 'uk')">
@@ -3572,7 +3575,7 @@ const App = {
         </div>
         <div class="gsc-foot">
           <span>合计 {{ durText(chartTotals.all) }}</span>
-          <span>平均 {{ chartAvgText }}</span>
+          <span>平均每日 {{ chartAvgText }}</span>
         </div>
 
       </div>
